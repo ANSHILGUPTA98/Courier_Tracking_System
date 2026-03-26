@@ -1,0 +1,148 @@
+<div class="dashboard-page">
+  <div class="topbar">
+    <div>
+      <h1>Employee Dashboard</h1>
+      <p>Welcome, {{ empName }}</p>
+    </div>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <div class="tab-bar">
+    <button [class.active]="activeTab==='add'" (click)="setTab('add')">
+      {{ editMode ? 'Edit Courier' : 'Add Courier' }}
+    </button>
+    <button [class.active]="activeTab==='mycouriers'" (click)="setTab('mycouriers')">My Couriers</button>
+    <button [class.active]="activeTab==='assign'" (click)="setTab('assign')">Assign Delivery</button>
+  </div>
+
+  <div *ngIf="activeTab === 'add'" class="card">
+    <h2>{{ editMode ? 'Edit Courier' : 'Add Courier' }}</h2>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Sender Name</label>
+        <input type="text" [(ngModel)]="senderName" placeholder="Enter sender name">
+      </div>
+      <div class="form-group">
+        <label>Receiver Name</label>
+        <input type="text" [(ngModel)]="receiverName" placeholder="Enter receiver name">
+      </div>
+      <div class="form-group">
+        <label>Flat / House No</label>
+        <input type="text" [(ngModel)]="flatNo" placeholder="Enter flat or house number">
+      </div>
+      <div class="form-group">
+        <label>Area / Locality</label>
+        <input type="text" [(ngModel)]="area" placeholder="Enter area">
+      </div>
+      <div class="form-group">
+        <label>Landmark</label>
+        <input type="text" [(ngModel)]="landmark" placeholder="Enter landmark">
+      </div>
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" [(ngModel)]="city" placeholder="Enter city">
+      </div>
+      <div class="form-group">
+        <label>State</label>
+        <input type="text" [(ngModel)]="state" placeholder="Enter state">
+      </div>
+      <div class="form-group">
+        <label>Pincode</label>
+        <input type="text" [(ngModel)]="pincode" placeholder="Enter pincode" maxlength="6"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+      </div>
+      <div class="form-group">
+        <label>Receiver Phone</label>
+        <input type="tel" [(ngModel)]="receiverPhone" placeholder="Enter receiver phone" maxlength="10"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="primary-btn" (click)="editMode ? saveEdit() : addCourier()" [disabled]="isSubmitting">
+        {{ editMode ? 'Save Changes' : (isSubmitting ? 'Adding...' : 'Add Courier') }}
+      </button>
+      <button class="secondary-btn" *ngIf="editMode" (click)="cancelEdit()">Cancel</button>
+    </div>
+
+    <div class="success-msg" *ngIf="addMessage">{{ addMessage }}</div>
+    <div class="error-msg" *ngIf="addError">{{ addError }}</div>
+  </div>
+
+  <div *ngIf="activeTab === 'mycouriers'" class="card">
+    <div class="card-head">
+      <h2>My Couriers</h2>
+      <span>{{ myCouriers.length }} records</span>
+    </div>
+
+    <div class="table-wrap" *ngIf="myCouriers.length > 0; else noCouriers">
+      <table>
+        <thead>
+          <tr>
+           
+            <th>Tracking ID</th>
+            <th>Sender</th>
+            <th>Receiver</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Status</th>
+            <th>Edit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of pagedCouriers">
+            
+            <td>{{ c.trackingId }}</td>
+            <td>{{ c.senderName }}</td>
+            <td>{{ c.receiverName }}</td>
+            <td>{{ c.receiverPhone }}</td>
+            <td>{{ getFullAddress(c) }}</td>
+            <td>{{ c.status }}</td>
+            <td><button class="small-btn" (click)="startEdit(c)">Edit</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #noCouriers>
+      <div class="empty-box">No couriers added yet</div>
+    </ng-template>
+
+    <div class="pager" *ngIf="totalCourierPages > 1">
+      <button (click)="courierPage=courierPage-1" [disabled]="courierPage===1">Prev</button>
+      <span>Page {{ courierPage }} of {{ totalCourierPages }}</span>
+      <button (click)="courierPage=courierPage+1" [disabled]="courierPage===totalCourierPages">Next</button>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'assign'" class="card">
+    <h2>Assign Delivery Person</h2>
+
+    <div class="form-grid two-column">
+      <div class="form-group">
+        <label>Select Courier</label>
+        <select [(ngModel)]="courierIdForAssign">
+          <option value="">Select Courier</option>
+          <option *ngFor="let c of myCouriers" [value]="c.id">
+             {{ c.receiverName }} ({{ c.trackingId }})
+          </option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Select Delivery Person</label>
+        <select [(ngModel)]="selectedDeliveryPersonId">
+          <option value="">Select Delivery Person</option>
+          <option *ngFor="let d of deliveryPersons" [value]="d.id">
+            {{ d.name }} ({{ d.email }})
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <button class="primary-btn" (click)="assignDeliveryPerson()">Assign</button>
+
+    <div class="success-msg" *ngIf="assignMessage">{{ assignMessage }}</div>
+    <div class="error-msg" *ngIf="assignError">{{ assignError }}</div>
+  </div>
+</div>

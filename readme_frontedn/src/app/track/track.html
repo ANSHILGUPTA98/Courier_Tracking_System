@@ -1,0 +1,63 @@
+<div class="track-page">
+  <div class="track-card">
+    <div class="top-row">
+      <button class="back-btn" (click)="goBack()">Back</button>
+      <h1>Track Courier</h1>
+    </div>
+
+    <p class="sub-text">Enter your tracking ID to check delivery status.</p>
+
+    <div class="search-box">
+      <input
+        type="text"
+        [(ngModel)]="trackingId"
+        placeholder="Enter tracking ID"
+        (keyup.enter)="trackCourier()"
+      >
+      <button (click)="trackCourier()" [disabled]="loading">
+        {{ loading ? 'Tracking...' : 'Track' }}
+      </button>
+    </div>
+
+    <div class="error-msg" *ngIf="error">{{ error }}</div>
+
+    <div class="result-box" *ngIf="result">
+      <div class="result-head">
+        <div>
+          <div class="light-text">Tracking ID</div>
+          <div class="tracking-id">{{ result.trackingId }}</div>
+        </div>
+        <div class="status-badge">{{ result.status }}</div>
+      </div>
+
+      <div class="progress-line">
+        <div
+          class="step"
+          *ngFor="let step of statusSteps; let i = index"
+          [class.done]="i <= getStepIndex(result.status)"
+        >
+          <span>{{ step }}</span>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <label>Sender</label>
+          <div>{{ result.senderName }}</div>
+        </div>
+        <div class="detail-item">
+          <label>Receiver</label>
+          <div>{{ result.receiverName }}</div>
+        </div>
+        <div class="detail-item">
+          <label>Phone</label>
+          <div>{{ result.receiverPhone }}</div>
+        </div>
+        <div class="detail-item full-width">
+          <label>Address</label>
+          <div>{{ getFullAddress() }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

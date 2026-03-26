@@ -1,0 +1,102 @@
+<div class="dashboard-page">
+  <div class="topbar">
+    <div>
+      <h1>Delivery Dashboard</h1>
+      <p>Welcome, {{ delName }}</p>
+    </div>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <div class="tab-bar">
+    <button [class.active]="activeTab==='tasks'" (click)="setTab('tasks')">My Tasks</button>
+    <button [class.active]="activeTab==='update'" (click)="setTab('update')">Update Status</button>
+  </div>
+
+  <!-- MY TASKS TAB -->
+  <div *ngIf="activeTab === 'tasks'" class="card">
+    <div class="card-head">
+      <h2>Assigned Couriers</h2>
+      <span>{{ assignedCouriers.length }} tasks</span>
+    </div>
+
+    <div class="table-wrap" *ngIf="assignedCouriers.length > 0; else noTasks">
+      <table>
+        <thead>
+          <tr>
+
+            <th>Tracking ID</th>
+            <th>Sender</th>
+            <th>Receiver</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of pagedTasks">
+
+            <td>{{ c.trackingId }}</td>
+            <td>{{ c.senderName }}</td>
+            <td>{{ c.receiverName }}</td>
+            <td>{{ c.receiverPhone }}</td>
+            <td>{{ getFullAddress(c) }}</td>
+            <td>{{ c.status }}</td>
+            <td><button class="small-btn" (click)="selectCourier(c)">Update</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #noTasks>
+      <div class="empty-box">{{ emptyMessage || 'No couriers assigned yet' }}</div>
+    </ng-template>
+
+    <div class="pager" *ngIf="totalTaskPages > 1">
+      <button (click)="taskPage=taskPage-1" [disabled]="taskPage===1">Prev</button>
+      <span>Page {{ taskPage }} of {{ totalTaskPages }}</span>
+      <button (click)="taskPage=taskPage+1" [disabled]="taskPage===totalTaskPages">Next</button>
+    </div>
+  </div>
+
+  <!-- UPDATE STATUS TAB -->
+  <div *ngIf="activeTab === 'update'" class="card">
+    <h2>Update Courier Status</h2>
+
+    <div class="empty-box" *ngIf="assignedCouriers.length === 0">
+      No couriers assigned to you yet
+    </div>
+
+    <div *ngIf="assignedCouriers.length > 0">
+      <div class="form-grid two-column">
+
+        <!-- DROPDOWN: only shows assigned couriers, no manual typing -->
+        <div class="form-group">
+          <label>Select Courier</label>
+          <select [(ngModel)]="selectedCourierId">
+            <option value="">-- Select a Courier --</option>
+            <option *ngFor="let c of assignedCouriers" [value]="c.id">
+               {{ c.trackingId }} — {{ c.receiverName }}
+            </option>
+          </select>
+        </div>
+
+      
+        <div class="form-group">
+          <label>Status</label>
+          <select [(ngModel)]="selectedStatus">
+            <option value="">Select Status</option>
+            <option *ngFor="let s of statusOptions" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button class="primary-btn" (click)="updateStatus()">Update Status</button>
+
+      <div class="success-msg" *ngIf="statusMsg">{{ statusMsg }}</div>
+      <div class="error-msg" *ngIf="statusError">{{ statusError }}</div>
+    </div>
+  </div>
+
+</div>

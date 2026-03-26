@@ -1,0 +1,223 @@
+<div class="dashboard-page">
+  <div class="topbar">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Welcome, {{ adminName }}</p>
+    </div>
+    <button class="logout-btn" (click)="logout()">Logout</button>
+  </div>
+
+  <div class="tabs-card">
+    <div class="tab-bar">
+      <button [class.active]="activeTab === 'users'" (click)="setTab('users')">Manage Users</button>
+      <button [class.active]="activeTab === 'sessions'" (click)="setTab('sessions')">Sessions</button>
+      <button [class.active]="activeTab === 'couriers'" (click)="setTab('couriers')">All Couriers</button>
+    </div>
+  </div>
+
+
+  <div *ngIf="editUserId !== null"
+     class="modal-overlay"
+     (click)="cancelEditUser()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <span>Edit User</span>
+      <button class="modal-close" (click)="cancelEditUser()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" [(ngModel)]="editName" placeholder="Enter name" />
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" [(ngModel)]="editEmail" placeholder="Enter email" />
+      </div>
+
+      <div class="field">
+        <label>New Password</label>
+        <input type="password" [(ngModel)]="editPassword" placeholder="Leave blank to keep current" />
+        <small>Leave blank to keep the existing password</small>
+      </div>
+
+      <div class="field">
+        <label>Role</label>
+        <select [(ngModel)]="editRole">
+          <option value="EMPLOYEE">EMPLOYEE</option>
+          <option value="DELIVERY_PERSON">DELIVERY_PERSON</option>
+        </select>
+      </div>
+
+      <p class="error modal-error" *ngIf="editError">{{ editError }}</p>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cancelEditUser()">Cancel</button>
+      <button class="primary-btn modal-save-btn" (click)="saveEditUser()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+  <ng-container *ngIf="activeTab === 'users'">
+    <div class="card">
+      <h2>Add Employee / Delivery Person</h2>
+      <div class="form-grid">
+        <div>
+          <label>Name</label>
+          <input type="text" [(ngModel)]="name" name="name" placeholder="Enter name" />
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" [(ngModel)]="email" name="email" placeholder="Enter email" />
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" [(ngModel)]="password" name="password" placeholder="Enter password" />
+        </div>
+        <div>
+          <label>Role</label>
+          <select [(ngModel)]="role" name="role">
+            <option value="">Select Role</option>
+            <option value="EMPLOYEE">EMPLOYEE</option>
+            <option value="DELIVERY_PERSON">DELIVERY_PERSON</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary-btn" (click)="addUser()">Add User</button>
+      <p class="success" *ngIf="addMessage">{{ addMessage }}</p>
+      <p class="error" *ngIf="addError">{{ addError }}</p>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>All Users</h2>
+        <span>{{ users.length }} users</span>
+      </div>
+
+      <p class="success" *ngIf="deleteMessage">{{ deleteMessage }}</p>
+      <p class="error" *ngIf="deleteError">{{ deleteError }}</p>
+
+      <div class="table-wrap" *ngIf="users.length > 0; else noUsers">
+        <table>
+          <thead>
+            <tr>
+
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of pagedUsers">
+
+              <td>{{ u.name }}</td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.role }}</td>
+              <td>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button class="primary-btn" style="margin-top:0;" (click)="startEditUser(u)">Edit</button>
+                  <button class="small-danger" (click)="deleteUser(u.id, u.name)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="pager" *ngIf="totalUserPages > 1">
+          <button (click)="userPage = userPage - 1" [disabled]="userPage === 1">Prev</button>
+          <span>Page {{ userPage }} / {{ totalUserPages }}</span>
+          <button (click)="userPage = userPage + 1" [disabled]="userPage === totalUserPages">Next</button>
+        </div>
+      </div>
+
+      <ng-template #noUsers>
+        <p class="muted">No users found.</p>
+      </ng-template>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="activeTab === 'sessions'">
+    <div class="card">
+      <div class="section-head">
+        <h2>All Sessions</h2>
+        <span>{{ sessions.length }} records</span>
+      </div>
+      <div class="table-wrap" *ngIf="sessions.length > 0; else noSessions">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Login Time</th>
+              <th>Logout Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of pagedSessions">
+              <td>{{ s.email }}</td>
+              <td>{{ s.role }}</td>
+              <td>{{ s.loginTime }}</td>
+              <td>{{ s.logoutTime || '-' }}</td>
+              <td>{{ s.active ? 'Active' : 'Logged Out' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pager" *ngIf="totalSessionPages > 1">
+          <button (click)="sessionPage = sessionPage - 1" [disabled]="sessionPage === 1">Prev</button>
+          <span>Page {{ sessionPage }} / {{ totalSessionPages }}</span>
+          <button (click)="sessionPage = sessionPage + 1" [disabled]="sessionPage === totalSessionPages">Next</button>
+        </div>
+      </div>
+      <ng-template #noSessions>
+        <p class="muted">No session records found.</p>
+      </ng-template>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="activeTab === 'couriers'">
+    <div class="card">
+      <div class="section-head">
+        <h2>All Couriers</h2>
+        <span>{{ allCouriers.length }} couriers</span>
+      </div>
+      <div class="table-wrap" *ngIf="allCouriers.length > 0; else noCouriers">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tracking ID</th>
+              <th>Sender</th>
+              <th>Receiver</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of pagedCouriers">
+              <td>{{ c.id }}</td>
+              <td>{{ c.trackingId }}</td>
+              <td>{{ c.senderName }}</td>
+              <td>{{ c.receiverName }}</td>
+              <td>{{ c.receiverPhone }}</td>
+              <td>{{ getFullAddress(c) }}</td>
+              <td>{{ c.status }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pager" *ngIf="totalCourierPages > 1">
+          <button (click)="courierPage = courierPage - 1" [disabled]="courierPage === 1">Prev</button>
+          <span>Page {{ courierPage }} / {{ totalCourierPages }}</span>
+          <button (click)="courierPage = courierPage + 1" [disabled]="courierPage === totalCourierPages">Next</button>
+        </div>
+      </div>
+      <ng-template #noCouriers>
+        <p class="muted">No courier records found.</p>
+      </ng-template>
+    </div>
+  </ng-container>
+</div>
